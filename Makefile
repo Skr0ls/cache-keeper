@@ -5,11 +5,10 @@ build:
 	cp bin/cache-keeper plugins/claude-code/bin/
 
 install-codex: build
-	codex plugin marketplace add "$(CURDIR)"
-	codex plugin add cache-keeper@cache-keeper-local
+	./scripts/install.sh codex
 
 install-claude: build
-	claude plugin install cache-keeper --marketplace "$(CURDIR)" --scope user
+	./scripts/install.sh claude
 
 test: build
 	go test ./...
