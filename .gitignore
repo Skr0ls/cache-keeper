@@ -1,0 +1,18 @@
+/bin/
+/plugins/*/bin/
+/plugins/claude-code/.claude-plugin/types/
+
+# Local client profiles, session exports and credentials
+.codex/
+.claude/
+.env
+.env.*
+*.pem
+*.key
+auth.json
+credentials.json
+*.jsonl
+*.jsonl.zst
+*.sqlite*
+*.sock
+.DS_Store
