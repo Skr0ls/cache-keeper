@@ -4,6 +4,21 @@ Schedule one optional prompt cache refresh for a selected conversation. A local 
 
 **A refresh uses quota.** It can cost a full prompt if the cache has expired. Cached tokens on a refresh show that it reused a prefix. To check whether it helped, compare the next real request with similar unassisted breaks and include the refresh cost.
 
+## Install a release without Go
+
+When a [GitHub release](https://github.com/Skr0ls/cache-keeper/releases) is available, download its platform archive and `SHA256SUMS` to an empty directory. The auto-generated source archives do not include executables. Use `darwin` for macOS or `linux` for Linux, with `arm64` for Apple Silicon and ARM64 or `amd64` for Intel and AMD x86-64.
+
+For example, on Apple Silicon, verify the archive before extraction. Stop if the checksum fails. Keep the extracted directory in a stable location for the local marketplace.
+
+```sh
+archive=cache-keeper-darwin-arm64.tar.gz
+grep -F "  $archive" SHA256SUMS | shasum -a 256 -c - &&
+  tar -xzf "$archive" &&
+  cd cache-keeper-darwin-arm64
+```
+
+Run `./scripts/install.sh codex` or `./scripts/install.sh claude` from the extracted directory with the corresponding host CLI installed. The installer uses your local files, registers a user plugin and does not start a warm-up. Follow the host instructions below, skipping the build and make install steps. For security reports see [SECURITY.md](SECURITY.md).
+
 ## Build locally
 
 Use macOS or Linux, Go 1.24 or newer and Make. Run these commands from the repository root.
@@ -75,3 +90,9 @@ State files live under `cache-keeper` in the OS user cache directory. Session ID
 ## Verification
 
 Run `make test` with Claude Code installed. Go tests use a temporary Unix socket and synthetic responses. Claude mod tests use a fake clock and mocked host calls. Run `go test -race ./...` to check concurrent claims. These tests make no model requests. The local plugins target Codex CLI 0.177.4, ChatGPT Desktop 26.1209.41427 on macOS and Claude Code 2.1.337. Test coverage includes local command hooks and RPC. Verify desktop integration with a new chat before relying on it. Cloud sessions and the regular Claude Chat tab are outside this scope.
+
+## CI and releases
+
+Pull requests targeting `dev` or `main` and pushes to either branch run the read-only verification job. To build all four bundles locally, run `./scripts/package.sh` with Go, tar and shasum. It creates a new `dist/` directory and refuses to overwrite an existing one.
+
+For maintainers, merge the tested changes to `main` first. Push a stable semantic version tag such as `v0.1.0` on a commit reachable from `main`. CI checks the tag and ancestry, reruns tests and prepares the archives. A separate job verifies the hashes and publishes the GitHub release. Branch pushes, pull requests and manual workflow runs never publish releases.
