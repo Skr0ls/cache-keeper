@@ -1,0 +1,10 @@
+{
+  "hooks": {
+    "UserPromptSubmit": [{
+      "hooks": [{ "type": "command", "command": "\"$PLUGIN_ROOT/bin/cache-keeper\" codex-hook", "timeout": 12 }]
+    }],
+    "Stop": [{
+      "hooks": [{ "type": "command", "command": "\"$PLUGIN_ROOT/bin/cache-keeper\" codex-hook", "async": true, "timeout": 1800 }]
+    }]
+  }
+}

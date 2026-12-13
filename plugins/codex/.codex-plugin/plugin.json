@@ -1,0 +1,7 @@
+{
+  "name": "cache-keeper",
+  "version": "0.1.0",
+  "description": "Schedule one optional prompt cache refresh for the current local thread.",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json"
+}
