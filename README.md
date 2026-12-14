@@ -6,7 +6,25 @@ Schedule one optional prompt cache refresh for a selected conversation. A local 
 
 ## Install a release without Go
 
-When a [GitHub release](https://github.com/Skr0ls/cache-keeper/releases) is available, download its platform archive and `SHA256SUMS` to an empty directory. The auto-generated source archives do not include executables. Use `darwin` for macOS or `linux` for Linux, with `arm64` for Apple Silicon and ARM64 or `amd64` for Intel and AMD x86-64.
+After the first [GitHub release](https://github.com/Skr0ls/cache-keeper/releases), use the command for your local agent. Install its CLI first, including for Desktop. Supported platforms are macOS and Linux on x86-64 and ARM64.
+
+```sh
+# Codex
+curl -fsSL https://github.com/Skr0ls/cache-keeper/releases/latest/download/install.sh | sh -s -- codex
+
+# Claude Code (including sessions using Claude Code Router)
+curl -fsSL https://github.com/Skr0ls/cache-keeper/releases/latest/download/install.sh | sh -s -- claude
+```
+
+Use `both` to register both plugins in one download. Run the same command to update. The installer uses your account, leaves shell settings alone and never starts a refresh. It puts a symlink in `~/.local/bin` and manages the entire `~/.local/share/cache-keeper/bundle` directory. Keep that directory for the marketplace. If you already registered `cache-keeper-local` from a checkout, remove that marketplace in the host before switching sources.
+
+Check the installation with `~/.local/bin/cache-keeper stats`. Use that path in place of `./bin/cache-keeper` in the instructions below. Skip the build and Make commands. Review the Codex hooks and start a fresh session.
+
+Piping to `sh` runs code from GitHub. To review it first, download the release's `install.sh`, inspect it and run `sh install.sh codex` or `sh install.sh claude`. The script checks the archive against the SHA-256 embedded for that release. This check depends on trusting the script.
+
+### Manual installation
+
+Download the release’s platform archive and `SHA256SUMS` to an empty directory. The auto-generated source archives do not include executables. Use `darwin` for macOS or `linux` for Linux, with `arm64` for Apple Silicon and ARM64 or `amd64` for Intel and AMD x86-64.
 
 For example, on Apple Silicon, verify the archive before extraction. Stop if the checksum fails. Keep the extracted directory in a stable location for the local marketplace.
 
@@ -93,6 +111,6 @@ Run `make test` with Claude Code installed. Go tests use a temporary Unix socket
 
 ## CI and releases
 
-Pull requests targeting `dev` or `main` and pushes to either branch run the read-only verification job. To build all four bundles locally, run `./scripts/package.sh` with Go, tar and shasum. It creates a new `dist/` directory and refuses to overwrite an existing one.
+Pull requests targeting `dev` or `main` and pushes to either branch run the read-only verification job. To build all four bundles locally, run `./scripts/package.sh` with Go, jq, tar and shasum. It creates a new `dist/` directory and refuses to overwrite an existing one.
 
-For maintainers, merge the tested changes to `main` first. Push a stable semantic version tag such as `v0.1.0` on a commit reachable from `main`. CI checks the tag and ancestry, reruns tests and prepares the archives. A separate job verifies the hashes and publishes the GitHub release. Branch pushes, pull requests and manual workflow runs never publish releases.
+For maintainers, set both plugin manifest versions to the same X.Y.Z and merge the tested changes to `main` first. Push a stable semantic version tag such as `v0.1.0` on a commit reachable from `main`. CI checks the tag against both plugin versions, verifies ancestry, reruns tests and prepares the archives and a version-specific installer. A separate job verifies the hashes and publishes the GitHub release. Branch pushes, pull requests and manual workflow runs never publish releases.
