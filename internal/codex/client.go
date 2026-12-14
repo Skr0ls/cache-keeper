@@ -80,7 +80,7 @@ func call(method string, params any, result any) error {
 		}
 	}
 	init := map[string]any{
-		"clientInfo":   map[string]string{"name": "cache-keeper", "version": "0.1.0"},
+		"clientInfo":   map[string]string{"name": "cache-keeper", "version": "0.1.1"},
 		"capabilities": map[string]bool{"experimentalApi": true},
 	}
 	if err := rpc(1, "initialize", init, nil); err != nil {
@@ -96,6 +96,9 @@ func Check(thread string) error {
 	var loaded struct{ Data []string }
 	if err := call("thread/loaded/list", struct{}{}, &loaded); err != nil {
 		return err
+	}
+	if loaded.Data == nil {
+		return errors.New("incompatible Codex App Server: thread/loaded/list returned no data array")
 	}
 	if thread != "" && !slices.Contains(loaded.Data, thread) {
 		return errors.New("thread not loaded on this Codex App Server")
