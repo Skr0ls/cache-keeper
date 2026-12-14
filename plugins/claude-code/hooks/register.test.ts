@@ -70,14 +70,14 @@ test("CCR uses the latest observed request and ignores native TTL", async ($, on
   on("process.run", (_, e) => {
     const req = JSON.parse(String(e.init?.stdin))
     if (req.action === "arm" && req.provider === "ccr") last = req.lastRequest
-    return { value: { ...success, stdout: JSON.stringify({ key: "ccr", due: 1600000 }) } }
+    return { value: { ...success, stdout: JSON.stringify({ key: "ccr", due: last + 23 * 60000 }) } }
   })
   const warm = () => $.command.run({ ...invocation, args: "ccr" })
   expect((await warm()).text).toContain("Wait")
   const step = $.turn.step({ turnId: "main", index: 0, model: "router", messageCount: 1 })
   expect((await step.next()).done).toBe(true)
   await clock.advance(60000)
-  expect((await warm()).text).toContain("24 min")
+  expect((await warm()).text).toContain("22 min")
   expect(last).toBe(100000)
   await $.command.run({ ...invocation, args: "off" })
 })

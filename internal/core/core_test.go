@@ -18,8 +18,10 @@ func TestWindows(t *testing.T) {
 		{"claude", "1h", now + 60*minute, now + 55*minute},
 		{"claude", "5m", now + 5*minute, now + 4*minute},
 		{"claude", "5m", now + 2*minute, now + minute},
-		{"codex", "", 0, now + 25*minute},
-		{"ccr", "", now + 20*minute, now + 15*minute},
+		{"claude", "1h", now + 7*minute, now + 2*minute},
+		{"codex", "", 0, now + 23*minute},
+		{"ccr", "", now + 25*minute, now + 23*minute},
+		{"ccr", "", now + 20*minute, now + 18*minute},
 	} {
 		p, err := Schedule(tc.provider, tc.ttl, tc.expires, now)
 		if err != nil || p.Due != tc.due {
@@ -30,6 +32,12 @@ func TestWindows(t *testing.T) {
 		if _, err := Schedule("claude", "5m", expiry, now); err == nil {
 			t.Errorf("accepted deadline %d", expiry)
 		}
+	}
+	if _, err := Schedule("ccr", "", now+2*minute, now); err == nil {
+		t.Fatal("accepted a routed request that missed its refresh time")
+	}
+	if _, err := Schedule("claude", "1h", now+5*minute, now); err == nil {
+		t.Fatal("accepted an hourly cache too close to expiry")
 	}
 	if _, err := Schedule("claude", "", now+2*minute, now); err == nil {
 		t.Fatal("guessed a TTL")
@@ -52,7 +60,7 @@ func TestGuardrails(t *testing.T) {
 		t.Fatal("model change")
 	}
 	arm()
-	if s.Claim("turn", "model", s.Expires) || s.State != "expired" {
+	if s.Claim("turn", "model", 100+(25*time.Minute).Milliseconds()) || s.State != "expired" {
 		t.Fatal("late wakeup")
 	}
 	arm()
