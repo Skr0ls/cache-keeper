@@ -6,7 +6,8 @@ import (
 	"time"
 )
 
-const OAuthWindow = 30 * time.Minute
+// Cut off delayed OAuth attempts before they are likely to need a full prompt.
+const OAuthWindow = 25 * time.Minute
 const Prompt = "Reply only OK. Do not call tools."
 
 type Plan struct {
@@ -19,8 +20,7 @@ func Schedule(provider, ttl string, expires, now int64) (Plan, error) {
 	var lifetime, lead time.Duration
 	switch provider {
 	case "codex", "ccr":
-		// OAuth exposes no guaranteed TTL. This is an experimental cutoff.
-		lifetime, lead = OAuthWindow, 5*time.Minute
+		lifetime, lead = OAuthWindow, 2*time.Minute
 		if provider == "codex" {
 			expires = now + lifetime.Milliseconds()
 		}

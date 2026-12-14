@@ -41,7 +41,7 @@ func TestClaudeBridge(t *testing.T) {
 			ticket, _ := send("arm")
 			minutes := int64(4)
 			if provider == "ccr" {
-				minutes = 25
+				minutes = 23
 			}
 			if ticket.Due != now+minutes*60000 || ticket.Key == "" {
 				t.Fatal(ticket)

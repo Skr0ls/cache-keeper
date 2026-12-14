@@ -67,9 +67,11 @@ Run a normal turn first, then choose one command.
 | Command | Behavior |
 | --- | --- |
 | `/warm` | Read Claude Code's cache deadline. Schedule 1 minute before a 5-minute expiry or 5 minutes before a 1-hour expiry. Skip unknown, late or cold entries. |
-| `/warm ccr` | For a session already routed through Claude Code Router to Codex OAuth, try once 25 minutes after the last observed main request. |
+| `/warm ccr` | For a session already routed through Claude Code Router to Codex OAuth, try once 23 minutes after the last observed main request. |
 | `/warm off` | Cancel the timer or signal an in-flight fork to stop. |
 | `/warm status` or `/cache-stats` | Show this session's state and measured refresh usage. |
+
+For native Claude, the [cache lifetime](https://code.claude.com/docs/en/prompt-caching) can vary by billing mode and settings. The mod reads the session deadline and checks it again before the fork. It skips an unknown lifetime or a cold cache.
 
 The mod uses [Claude Code's mod API](https://code.claude.com/docs/en/plugins/mods/reference) and `$.model.fork`. The timer lives in the open session. A new main turn cancels it. A changed model or changed native cache deadline skips the refresh. CCR mode is explicit. It uses the existing route and does not configure CCR or detect its upstream. A router may change the prefix or omit cache counters.
 
@@ -94,9 +96,9 @@ If you previously pinned the daemon with `codex app-server daemon update --from-
 
 To diagnose connectivity, run `./bin/cache-keeper check-codex`. The default socket is `$CODEX_HOME/app-server-control/app-server-control.sock`, with `CODEX_HOME` defaulting to `~/.codex`. The target thread must be loaded on that same server. To use a custom CLI server instead, set `CACHE_KEEPER_CODEX_SOCKET` to an absolute path in both shells before starting the server and client. Run `codex app-server --listen "unix://$CACHE_KEEPER_CODEX_SOCKET"` in one and `codex --remote "unix://$CACHE_KEEPER_CODEX_SOCKET"` in the other. The shared launchers require the default socket.
 
-Send `$warm` alone. The prompt hook checks the loaded thread and arms one attempt. A background Stop hook waits until 25 minutes after activation. It requests a single `thread/sample` on an ephemeral fork with the expected turn ID. It never uses `turn/start` or `exec resume`. A new prompt cancels a pending attempt. The host cancels background hooks when the session ends.
+Send `$warm` alone. The prompt hook checks the loaded thread and arms one attempt. A background Stop hook waits until 23 minutes after activation. It requests a single `thread/sample` on an ephemeral fork with the expected turn ID. It never uses `turn/start` or `exec resume`. A new prompt cancels a pending attempt. The host cancels background hooks when the session ends.
 
-The control message itself is a visible turn and can consume tokens. `$warm off`, `$warm status` and `$cache-stats` also start turns and therefore cancel pending work. Use `./bin/cache-keeper stats` outside the chat for a passive read. The 25-minute interval for both OAuth routes assumes a 30-minute window for testing. There is no verified OAuth lifetime or guarantee of cache savings.
+The control message itself is a visible turn and can consume tokens. `$warm off`, `$warm status` and `$cache-stats` also start turns and therefore cancel pending work. Use `./bin/cache-keeper stats` outside the chat for a passive read. Both OAuth routes schedule one attempt at minute 23 and skip it from minute 25 onward, including after sleep. These are conservative scheduling limits. OAuth has no verified cache lifetime here, and a cache hit on the refresh does not guarantee savings on the next turn.
 
 ## Architecture and data
 

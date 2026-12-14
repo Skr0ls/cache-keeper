@@ -80,7 +80,7 @@ func call(method string, params any, result any) error {
 		}
 	}
 	init := map[string]any{
-		"clientInfo":   map[string]string{"name": "cache-keeper", "version": "0.1.1"},
+		"clientInfo":   map[string]string{"name": "cache-keeper", "version": "0.1.2"},
 		"capabilities": map[string]bool{"experimentalApi": true},
 	}
 	if err := rpc(1, "initialize", init, nil); err != nil {
