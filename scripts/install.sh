@@ -21,5 +21,6 @@ case $plugin in
     ;;
   claude-code)
     claude plugin install cache-keeper --marketplace "$root" --scope user
+    claude plugin update cache-keeper@cache-keeper-local --scope user
     ;;
 esac

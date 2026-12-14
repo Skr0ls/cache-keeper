@@ -2,6 +2,18 @@
 set -eu
 
 cd "$(dirname "$0")/.."
+tag=$(jq -er -s '
+  map(.version) | unique |
+  select(length == 1 and (.[0] | test("^[0-9]+[.][0-9]+[.][0-9]+$"))) |
+  "v" + .[0]' plugins/codex/.codex-plugin/plugin.json plugins/claude-code/.claude-plugin/plugin.json) || {
+  echo "Both plugin manifests must have the same X.Y.Z version." >&2
+  exit 1
+}
+if [ "${GITHUB_REF_TYPE:-}" = tag ] && [ "$GITHUB_REF_NAME" != "$tag" ]; then
+  echo "Release tag must match the plugin version $tag." >&2
+  exit 1
+fi
+
 mkdir dist
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -40,4 +52,6 @@ for os in darwin linux; do
 done
 cd dist
 shasum -a 256 cache-keeper-*.tar.gz > SHA256SUMS
+sed -e "s/@TAG@/$tag/" -e '/^# ARCHIVE_HASHES$/r SHA256SUMS' ../scripts/bootstrap.sh > install.sh
+shasum -a 256 install.sh >> SHA256SUMS
 shasum -a 256 -c SHA256SUMS
