@@ -118,3 +118,7 @@ Run `make test` with Claude Code installed. Go tests use a temporary Unix socket
 Pull requests targeting `dev` or `main` and pushes to either branch run the read-only verification job. To build all four bundles locally, run `./scripts/package.sh` with Go, jq, tar and shasum. It creates a new `dist/` directory and refuses to overwrite an existing one.
 
 For maintainers, set both plugin manifest versions to the same X.Y.Z and merge the tested changes to `main` first. Push a stable semantic version tag such as `v0.1.0` on a commit reachable from `main`. CI checks the tag against both plugin versions, verifies ancestry, reruns tests and prepares the archives and a version-specific installer. A separate job verifies the hashes and publishes the GitHub release. Branch pushes, pull requests and manual workflow runs never publish releases.
+
+## License
+
+Cache Keeper is licensed under the [MIT License](LICENSE). Release archives include [third-party notices](THIRD_PARTY_NOTICES) for Go and Gorilla WebSocket.

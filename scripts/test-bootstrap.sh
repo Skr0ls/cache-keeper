@@ -31,6 +31,8 @@ test "$(cat "$cli")" = existing
 rm "$cli"
 
 sh -s -- both < dist/install.sh
+cmp LICENSE "$HOME/.local/share/cache-keeper/bundle/LICENSE"
+cmp THIRD_PARTY_NOTICES "$HOME/.local/share/cache-keeper/bundle/THIRD_PARTY_NOTICES"
 "$cli" stats
 grep -Fx 'codex plugin add cache-keeper@cache-keeper-local' "$HOME/calls"
 grep -Fx "claude plugin install cache-keeper --marketplace $(cd "$HOME/.local/share/cache-keeper/bundle" && pwd -P) --scope user" "$HOME/calls"

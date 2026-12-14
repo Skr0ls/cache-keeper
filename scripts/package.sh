@@ -23,7 +23,7 @@ for os in darwin linux; do
     name="cache-keeper-$os-$arch"
     root="$work/$name"
     mkdir -p "$root/bin" "$root/scripts" "$root/.agents/plugins" "$root/.claude-plugin"
-    cp README.md SECURITY.md "$root/"
+    cp LICENSE THIRD_PARTY_NOTICES README.md SECURITY.md "$root/"
     cp scripts/install.sh "$root/scripts/"
     cp .agents/plugins/marketplace.json "$root/.agents/plugins/"
     cp .claude-plugin/marketplace.json "$root/.claude-plugin/"
