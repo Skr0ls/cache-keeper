@@ -1,0 +1,12 @@
+{
+  "name": "cache-keeper-local",
+  "metadata": { "description": "Local builds for Claude Code CLI and Desktop." },
+  "owner": { "name": "Cache Keeper" },
+  "plugins": [
+    {
+      "name": "cache-keeper",
+      "source": "./plugins/claude-code",
+      "description": "Refresh the active conversation once in Claude Code CLI or Desktop."
+    }
+  ]
+}

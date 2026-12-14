@@ -1,4 +1,5 @@
 /bin/
+/dist/
 /plugins/*/bin/
 /plugins/claude-code/.claude-plugin/types/
 
