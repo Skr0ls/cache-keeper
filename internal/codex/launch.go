@@ -35,12 +35,9 @@ func startServer(binary string) error {
 	if err != nil {
 		return fmt.Errorf("start Codex App Server: %w", err)
 	}
-	var status struct{ CLIVersion, AppServerVersion, SocketPath string }
+	var status struct{ SocketPath string }
 	if err = json.Unmarshal(output, &status); err != nil {
 		return fmt.Errorf("read daemon status: %w", err)
-	}
-	if status.CLIVersion == "" || status.CLIVersion != status.AppServerVersion {
-		return errors.New("Codex and the running App Server must have matching versions")
 	}
 	path, err := socketPath()
 	if err != nil {

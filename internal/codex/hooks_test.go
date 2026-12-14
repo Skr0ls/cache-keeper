@@ -47,7 +47,8 @@ func TestUnavailableServer(t *testing.T) {
 }
 
 // Run a loopback App Server double. No model or Codex account is involved.
-func TestOneSample(t *testing.T) {
+func startTestServer(t *testing.T, threads []string) <-chan string {
+	t.Helper()
 	path := filepath.Join(t.TempDir(), "rpc")
 	ln, err := net.Listen("unix", path)
 	if err != nil {
@@ -81,7 +82,7 @@ func TestOneSample(t *testing.T) {
 			case "initialized":
 				continue
 			case "thread/loaded/list":
-				reply["data"] = []string{"thread"}
+				reply["data"] = threads
 			case "thread/sample":
 				p := msg.Params
 				if p.ThreadID != "thread" || p.ExpectedTurnID != "turn" || p.AllowInProgressTurn || p.Prompt != core.Prompt {
@@ -99,14 +100,19 @@ func TestOneSample(t *testing.T) {
 		}
 	})}
 	go server.Serve(ln)
-	defer server.Close()
+	t.Cleanup(func() { server.Close() })
+	return methods
+}
+
+func TestOneSample(t *testing.T) {
+	methods := startTestServer(t, []string{"thread"})
 
 	store := core.Store(t.TempDir())
 	e := Event{Event: "UserPromptSubmit", Session: "thread", Turn: "turn", Model: "m", Prompt: "$warm"}
 	if err := Run(store, e); err != nil {
 		t.Fatal(err)
 	}
-	_, err = store.Update("codex", "thread", func(s *core.Session) error {
+	_, err := store.Update("codex", "thread", func(s *core.Session) error {
 		if s.State != "armed" {
 			t.Fatal(s)
 		}

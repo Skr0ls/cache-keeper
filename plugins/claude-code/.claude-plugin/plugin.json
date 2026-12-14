@@ -1,6 +1,6 @@
 {
   "name": "cache-keeper",
   "author": { "name": "Cache Keeper" },
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "One optional prompt cache refresh for the active Claude Code session."
 }

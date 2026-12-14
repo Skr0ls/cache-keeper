@@ -6,7 +6,7 @@ Schedule one optional prompt cache refresh for a selected conversation. A local 
 
 ## Install a release without Go
 
-After the first [GitHub release](https://github.com/Skr0ls/cache-keeper/releases), use the command for your local agent. Install its CLI first, including for Desktop. Supported platforms are macOS and Linux on x86-64 and ARM64.
+Use the command for your local agent to install the latest [GitHub release](https://github.com/Skr0ls/cache-keeper/releases). Install its CLI first, including for Desktop. Supported platforms are macOS and Linux on x86-64 and ARM64.
 
 ```sh
 # Codex
@@ -81,7 +81,7 @@ Install the plugin from the built checkout. Review the two hooks with `/hooks` i
 make install-codex
 ```
 
-Use either launcher to start or reuse [Codex’s local App Server](https://developers.openai.com/codex/app-server). It runs under your account and can outlive the client. The launchers check for matching CLI and server versions and test the Unix socket. They never stop a running server. The CLI launcher opens the current working directory.
+Use either launcher to start or reuse [Codex’s local App Server](https://developers.openai.com/codex/app-server). It runs under your account and can outlive the client. The CLI and server can update independently. Both launchers verify the expected Unix socket, initialize the connection and check the response to `thread/loaded/list`. They never pin, update or restart the daemon. This check makes no model request and does not guarantee support for `thread/sample`. The CLI launcher opens the current working directory.
 
 | Host | Launch from this checkout |
 | --- | --- |
@@ -89,6 +89,8 @@ Use either launcher to start or reuse [Codex’s local App Server](https://devel
 | macOS or Linux CLI | Run `./bin/cache-keeper codex-cli` |
 
 The Desktop launcher targets ChatGPT.app in /Applications and uses its bundled Codex executable. It passes `CODEX_APP_SERVER_USE_LOCAL_DAEMON=1` for that launch only. This switch is specific to the desktop build and may change. Launching from the Dock can restore a private connection. Desktop can also fall back to a private server when using custom overrides. In that case the hook refuses to arm. It never takes over a conversation on another server.
+
+If you previously pinned the daemon with `codex app-server daemon update --from-cli`, finish active work first. Run `codex app-server daemon update` once to return to managed updates. This can restart the server.
 
 To diagnose connectivity, run `./bin/cache-keeper check-codex`. The default socket is `$CODEX_HOME/app-server-control/app-server-control.sock`, with `CODEX_HOME` defaulting to `~/.codex`. The target thread must be loaded on that same server. To use a custom CLI server instead, set `CACHE_KEEPER_CODEX_SOCKET` to an absolute path in both shells before starting the server and client. Run `codex app-server --listen "unix://$CACHE_KEEPER_CODEX_SOCKET"` in one and `codex --remote "unix://$CACHE_KEEPER_CODEX_SOCKET"` in the other. The shared launchers require the default socket.
 
